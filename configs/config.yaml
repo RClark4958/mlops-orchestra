@@ -1,0 +1,129 @@
+databricks:
+  workspace_url: "https://your-workspace.databricks.com"
+  token: "${DATABRICKS_TOKEN}"
+  default_cluster:
+    spark_version: "11.3.x-ml-scala2.12"
+    node_type_id: "i3.xlarge"
+    min_workers: 1
+    max_workers: 8
+    autotermination_minutes: 30
+
+mlflow:
+  tracking_uri: "databricks"
+  registry_uri: "databricks-uc"
+  default_experiment: "/mlops/experiments"
+  artifact_location: "dbfs:/mlflow/artifacts"
+
+agents:
+  orchestrator:
+    enabled: true
+    max_concurrent_workflows: 5
+    workflow_timeout_seconds: 7200
+
+  devops_engineer:
+    enabled: true
+    capabilities:
+      - infrastructure_provisioning
+      - ci_cd_pipeline_setup
+      - containerization
+      - monitoring_setup
+
+  mlops_engineer:
+    enabled: true
+    capabilities:
+      - model_training
+      - model_evaluation
+      - drift_detection
+      - feature_engineering
+
+  llmops_engineer:
+    enabled: true
+    capabilities:
+      - llm_fine_tuning
+      - prompt_engineering
+      - rag_setup
+      - inference_optimization
+
+monitoring:
+  enabled: true
+  metrics_collection_interval: 60
+  drift_check_interval: 3600
+  alert_channels:
+    - email
+    - slack
+  thresholds:
+    accuracy_drop: 0.05
+    latency_p99_ms: 1000
+    error_rate: 0.01
+    drift_score: 0.3
+
+deployment:
+  environments:
+    - name: development
+      cluster_size: small
+      auto_scaling: false
+      monitoring: basic
+
+    - name: staging
+      cluster_size: medium
+      auto_scaling: true
+      monitoring: standard
+      approval_required: false
+
+    - name: production
+      cluster_size: large
+      auto_scaling: true
+      monitoring: comprehensive
+      approval_required: true
+      rollback_enabled: true
+
+model_registry:
+  stages:
+    - None
+    - Staging
+    - Production
+    - Archived
+  transition_webhooks:
+    enabled: true
+    url: "${WEBHOOK_URL}"
+
+feature_store:
+  enabled: true
+  database: "feature_store"
+  update_frequency: "daily"
+  compute_stats: true
+
+logging:
+  level: "INFO"
+  format: "json"
+  output:
+    - console
+    - file
+  file_path: "/databricks/logs/mlops_agents.log"
+
+security:
+  enable_ssl: true
+  api_key_required: true
+  secret_scope: "mlops-secrets"
+  encryption_at_rest: true
+
+resource_limits:
+  max_gpu_per_job: 4
+  max_memory_gb: 256
+  max_storage_gb: 1000
+  cost_alert_threshold: 1000
+
+notifications:
+  email:
+    smtp_server: "${SMTP_SERVER}"
+    smtp_port: 587
+    from_address: "mlops-agents@company.com"
+    admin_emails:
+      - "ml-team@company.com"
+
+  slack:
+    webhook_url: "${SLACK_WEBHOOK}"
+    channel: "#mlops-alerts"
+    mention_on_critical: true
+
+version: "1.0.0"
